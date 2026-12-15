@@ -21,7 +21,25 @@ const view = {
   showFinal: false,
 };
 
+let snapshot = null; // score state on entering a room, for honest retries
+
 function enterScene(index) {
+  snapshot = {
+    score: game.score, totalFound: game.totalFound,
+    mistakes: game.mistakes, hintsLeft: game.hintsLeft,
+    bestStreak: game.bestStreak,
+  };
+  startScene(game, index);
+  panels = renderPanels(game.scene.def);
+  view.paused = false;
+  view.showFinal = false;
+}
+
+// Retry restores the room-entry snapshot, so re-finding the same
+// differences can never farm score or inflate the found count.
+function retryRoom() {
+  if (snapshot) Object.assign(game, snapshot);
+  const index = game.sceneIndex;
   startScene(game, index);
   panels = renderPanels(game.scene.def);
   view.paused = false;
@@ -35,7 +53,7 @@ function restartAll() {
 
 function nextRoom() {
   if (game.sceneIndex < SCENES.length - 1) enterScene(game.sceneIndex + 1);
-  else view.showFinal = true;
+  else { game.finished = true; view.showFinal = true; }
 }
 
 function doMark(panel, x, y) {
@@ -54,11 +72,19 @@ function doHint() {
   if (useHint(game, performance.now())) sfx.hintSound();
 }
 
+let pausedAt = 0;
+function togglePause() {
+  view.paused = !view.paused;
+  if (view.paused) pausedAt = performance.now();
+  else if (game.scene.hintId) game.scene.hintUntil += performance.now() - pausedAt;
+}
+
 function pressButton(id) {
+  if (id === 'pause') { togglePause(); return; }
+  if (view.paused) return;
   if (id === 'hint') doHint();
   else if (id === 'loupe') view.loupe = !view.loupe;
-  else if (id === 'pause') view.paused = !view.paused;
-  else if (id === 'restart') enterScene(game.sceneIndex);
+  else if (id === 'restart') retryRoom();
   else if (id === 'next') nextRoom();
 }
 
@@ -84,6 +110,7 @@ canvas.addEventListener('pointermove', event => {
   const p = toCanvas(event);
   view.cursor = panelAt(p.x, p.y);
 });
+canvas.addEventListener('pointerleave', () => { view.cursor = null; });
 
 canvas.addEventListener('pointerdown', event => {
   canvas.focus();
@@ -97,6 +124,7 @@ canvas.addEventListener('pointerdown', event => {
 
 window.addEventListener('keydown', event => {
   const key = event.key.toLowerCase();
+  if (view.paused && key !== 'p' && key !== 'm') return;
   const step = event.shiftKey ? .012 : .045;
   const r = view.reticle;
   if (key.startsWith('arrow')) {
@@ -109,10 +137,11 @@ window.addEventListener('keydown', event => {
   } else if (key === 'tab') {
     r.visible = true; r.panel = 1 - r.panel; event.preventDefault();
   } else if ((key === 'enter' || key === ' ') && !view.paused) {
-    r.visible = true; doMark(r.panel, r.x, r.y); event.preventDefault();
+    if (r.visible) doMark(r.panel, r.x, r.y); // first press only raises the reticle
+    r.visible = true; event.preventDefault();
   } else if (key === 'h') doHint();
   else if (key === 'l') view.loupe = !view.loupe;
-  else if (key === 'p') view.paused = !view.paused;
+  else if (key === 'p') togglePause();
   else if (key === 'm') sfx.setMuted(!sfx.isMuted());
   else if (key === 'n') nextRoom();
   else if (key === 'r') restartAll();
@@ -138,7 +167,7 @@ function stageShot(name) {
   } else if (name === 'train') {
     enterScene(2); find('signal', 'hat', 'steam', 'sticker');
     game.scene.timeLeft = 171;
-    view.reticle = { visible: true, panel: 1, x: .30, y: .40 };
+    view.reticle = { visible: true, panel: 1, x: .15, y: .30 };
   } else if (name === 'observatory') {
     enterScene(3); find('planet', 'owl', 'orrery', 'candle');
     game.scene.timeLeft = 198;

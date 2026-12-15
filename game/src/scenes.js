@@ -11,12 +11,12 @@ export const SCENES = [
     blurb: 'Eight things moved while the clocks were wound.',
     diffs: [
       { id: 'clock',  x: .205, y: .255, r: .075, label: 'the wall clock tells a different hour' },
-      { id: 'moon',   x: .815, y: .235, r: .070, label: 'the moon has slipped out of the window' },
+      { id: 'moon',   x: .815, y: .205, r: .070, label: 'the moon has slipped out of the window' },
       { id: 'lamp',   x: .500, y: .175, r: .065, label: 'the hanging lamp has gone out' },
       { id: 'gear',   x: .385, y: .420, r: .070, label: 'one wall gear turned verdigris' },
       { id: 'cat',    x: .845, y: .545, r: .075, label: 'the shelf cat lost its red scarf' },
       { id: 'mug',    x: .300, y: .735, r: .060, label: 'the desk mug changed colour' },
-      { id: 'book',   x: .625, y: .720, r: .065, label: 'a red book left the stack' },
+      { id: 'book',   x: .640, y: .690, r: .060, label: 'a red book left the stack' },
       { id: 'flower', x: .115, y: .615, r: .065, label: 'the plant bloomed a different colour' },
     ],
   },
@@ -29,7 +29,7 @@ export const SCENES = [
       { id: 'bird',      x: .760, y: .320, r: .065, label: 'the bird on the branch flew off' },
       { id: 'can',       x: .180, y: .740, r: .065, label: 'the watering can was repainted' },
       { id: 'bloom',     x: .390, y: .640, r: .060, label: 'the tall flower lost its bloom' },
-      { id: 'mushroom',  x: .640, y: .790, r: .060, label: 'a third mushroom pushed up' },
+      { id: 'mushroom',  x: .640, y: .772, r: .045, label: 'a third mushroom pushed up' },
       { id: 'sign',      x: .830, y: .660, r: .060, label: 'the plant label turned over' },
       { id: 'frog',      x: .520, y: .820, r: .060, label: 'the fountain frog is wearing a crown' },
       { id: 'cloud',     x: .120, y: .180, r: .065, label: 'a cloud crossed the glass roof' },
@@ -44,8 +44,8 @@ export const SCENES = [
       { id: 'moon2',    x: .430, y: .200, r: .060, label: 'the moon is fuller than before' },
       { id: 'hat',      x: .720, y: .430, r: .065, label: "the passenger's hat changed colour" },
       { id: 'sticker',  x: .760, y: .185, r: .060, label: 'a sticker appeared on the suitcase' },
-      { id: 'steam',    x: .580, y: .680, r: .060, label: 'the tea stopped steaming' },
-      { id: 'book2',    x: .660, y: .730, r: .060, label: 'the book cover turned blue' },
+      { id: 'steam',    x: .575, y: .665, r: .055, label: 'the tea stopped steaming' },
+      { id: 'book2',    x: .665, y: .745, r: .055, label: 'the book cover turned blue' },
       { id: 'shade',    x: .905, y: .360, r: .060, label: 'the wall lamp shade is striped now' },
       { id: 'cat2',     x: .860, y: .840, r: .065, label: 'the cat under the seat woke up' },
     ],
@@ -55,14 +55,14 @@ export const SCENES = [
     blurb: 'Ten differences, and the stars are not helping.',
     diffs: [
       { id: 'planet',  x: .300, y: .220, r: .065, label: 'the ringed planet lost its ring' },
-      { id: 'star',    x: .620, y: .160, r: .055, label: 'a new star joined the constellation' },
-      { id: 'scope',   x: .470, y: .470, r: .075, label: 'the telescope ring turned red' },
+      { id: 'star',    x: .620, y: .120, r: .055, label: 'a new star joined the constellation' },
+      { id: 'scope',   x: .565, y: .420, r: .065, label: 'the telescope ring turned red' },
       { id: 'owl',     x: .855, y: .330, r: .065, label: 'the owl opened its eyes' },
       { id: 'chart',   x: .180, y: .620, r: .065, label: 'the star chart gained a red pin' },
-      { id: 'orrery',  x: .700, y: .680, r: .070, label: 'an orrery planet changed colour' },
-      { id: 'candle',  x: .360, y: .760, r: .055, label: 'the candle burned down' },
+      { id: 'orrery',  x: .625, y: .715, r: .055, label: 'an orrery planet changed colour' },
+      { id: 'candle',  x: .360, y: .725, r: .070, label: 'the candle burned down' },
       { id: 'globe',   x: .115, y: .400, r: .065, label: 'the globe shows another continent' },
-      { id: 'books',   x: .845, y: .720, r: .065, label: 'the book stack grew by one' },
+      { id: 'books',   x: .855, y: .655, r: .060, label: 'the book stack grew by one' },
       { id: 'comet',   x: .800, y: .140, r: .060, label: 'a comet crossed the dome slit' },
     ],
   },
@@ -339,7 +339,7 @@ function paintTrain(k, has) {
       k.ctx.stroke(); });
   }
   k.rect(.625, .715, .075, .06, has('book2') ? '#3750b5' : '#a83a3a', 4); // book
-  k.rect(.632, .722, .061, .046, '#f6efdc', 2);
+  k.rect(.645, .728, .040, .034, '#f6efdc', 2);
   k.line(.64, .738, .685, .738, '#8a93a8', 3); k.line(.64, .752, .678, .752, '#8a93a8', 3);
 
   // wall lamp

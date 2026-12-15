@@ -43,14 +43,22 @@ function pill(ctx, x, y, w, label, value, accent = GOLD) {
 
 function marker(ctx, px, py, pulse) {
   ctx.save();
-  ctx.strokeStyle = GOLD; ctx.lineWidth = 4;
   ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 6;
+  // dark under-ring first, so the gold reads on pale pictures too
+  ctx.strokeStyle = 'rgba(30,20,16,.85)'; ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.arc(px, py, 30 + pulse * 4, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.arc(px, py, 30 + pulse * 4, 0, Math.PI * 2); ctx.stroke();
   ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.6;
   ctx.beginPath(); ctx.arc(px, py, 35 + pulse * 4, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = GOLD; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(30,20,16,.85)'; ctx.lineWidth = 7;
   ctx.beginPath();
-  ctx.moveTo(px - 11, py + 1); ctx.lineTo(px - 3, py + 10); ctx.lineTo(px + 13, py - 11);
+  ctx.moveTo(px - 8, py + 1); ctx.lineTo(px - 2, py + 7); ctx.lineTo(px + 10, py - 8);
+  ctx.stroke();
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(px - 8, py + 1); ctx.lineTo(px - 2, py + 7); ctx.lineTo(px + 10, py - 8);
   ctx.stroke();
   ctx.restore();
 }
@@ -119,6 +127,20 @@ export function draw(ctx, game, panels, view, now) {
     if (!s.found.has(d.id)) continue;
     for (const px of [PANEL.leftX, PANEL.rightX]) {
       marker(ctx, px + d.x * PANEL.w, PANEL.y + d.y * PANEL.h, pulse);
+    }
+  }
+  // time up: reveal what stayed hidden, dashed in red on both pictures
+  if (s.state === 'timeup') {
+    for (const d of s.def.diffs) {
+      if (s.found.has(d.id)) continue;
+      for (const px of [PANEL.leftX, PANEL.rightX]) {
+        ctx.save();
+        ctx.strokeStyle = '#ff6b5e'; ctx.lineWidth = 3.5; ctx.setLineDash([7, 6]);
+        ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 5;
+        ctx.beginPath();
+        ctx.arc(px + d.x * PANEL.w, PANEL.y + d.y * PANEL.h, 32, 0, Math.PI * 2);
+        ctx.stroke(); ctx.restore();
+      }
     }
   }
   // hint ring
@@ -195,7 +217,7 @@ export function draw(ctx, game, panels, view, now) {
   SCENES.forEach((sc, i) => {
     const x = 800 + i * 52;
     ctx.beginPath(); ctx.arc(x, 667, 15, 0, Math.PI * 2);
-    ctx.fillStyle = i === game.sceneIndex ? GOLD : i < game.sceneIndex ? '#2e7d4f' : 'rgba(246,239,220,.18)';
+    ctx.fillStyle = i === game.sceneIndex ? GOLD : game.completed.has(i) ? '#2e7d4f' : 'rgba(246,239,220,.18)';
     ctx.fill();
     ctx.fillStyle = i === game.sceneIndex ? INK : CREAM;
     ctx.font = '700 15px system-ui, sans-serif'; ctx.textAlign = 'center';
@@ -203,7 +225,7 @@ export function draw(ctx, game, panels, view, now) {
   });
 
   if (view.paused) overlay(ctx, 'Paused', 'Press P or the Pause button to keep hunting.');
-  if (game.finished && view.showFinal) {
+  if (view.showFinal) {
     overlay(ctx, grade(game),
       'Score ' + game.score + ' · found ' + game.totalFound + ' differences · best streak ×' +
       game.bestStreak + ' · ' + game.mistakes + ' wrong marks. Press R to play again.');

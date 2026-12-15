@@ -12,7 +12,7 @@ Twin Rooms is a spot-the-difference hunt through four hand-drawn rooms — a clo
 node serve.ts
 ```
 
-then open http://localhost:8080 — or open `game/index.html` directly.
+then open http://localhost:8080 (any static server pointed at `game/` works the same).
 
 ## How to play
 

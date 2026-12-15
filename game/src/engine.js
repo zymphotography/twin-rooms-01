@@ -16,6 +16,7 @@ export function newGame() {
     mistakes: 0,
     hintsLeft: HINTS_PER_GAME,
     totalFound: 0,
+    completed: new Set(),
     finished: false,
     scene: null,
   };
@@ -30,7 +31,7 @@ export function startScene(game, index) {
     found: new Set(),
     timeLeft: def.time,
     state: 'playing',        // playing | cleared | timeup
-    message: def.blurb,
+    message: def.blurb + ' Click either picture; wrong marks −5s.',
     hintId: null,
     hintUntil: 0,
     wrongAt: null,           // {panel, x, y, until} for the red cross
@@ -49,10 +50,17 @@ export function remaining(scene) {
 export function mark(game, x, y, now) {
   const s = game.scene;
   if (!s || s.state !== 'playing') return 'idle';
+  // Panel is 580x488, so scale y by 488/580 to keep the hit circle
+  // round in pixels. Prefer an unfound difference in range over a
+  // found one, so overlapping radii never block the real target.
   let nearest = null, nearestDist = Infinity;
   for (const d of s.def.diffs) {
-    const dist = Math.hypot(d.x - x, (d.y - y) * 1.16);
-    if (dist < nearestDist) { nearestDist = dist; nearest = d; }
+    const dist = Math.hypot(d.x - x, (d.y - y) * .84);
+    if (dist > d.r) continue;
+    const better = !nearest ||
+      (s.found.has(nearest.id) && !s.found.has(d.id)) ||
+      (s.found.has(nearest.id) === s.found.has(d.id) && dist < nearestDist);
+    if (better) { nearestDist = dist; nearest = d; }
   }
   if (nearest && nearestDist <= nearest.r) {
     if (s.found.has(nearest.id)) {
@@ -69,6 +77,7 @@ export function mark(game, x, y, now) {
     if (s.hintId === nearest.id) s.hintId = null;
     if (remaining(s) === 0) {
       s.state = 'cleared';
+      game.completed.add(game.sceneIndex);
       s.clearedBonus = Math.round(s.timeLeft) * 2;
       game.score += s.clearedBonus;
       s.message = game.sceneIndex === SCENES.length - 1
@@ -85,6 +94,7 @@ export function mark(game, x, y, now) {
   game.score = Math.max(0, game.score - 30);
   s.timeLeft = Math.max(0, s.timeLeft - 5);
   s.message = 'Nothing differs there. −5 seconds.';
+  if (s.timeLeft <= 0) tick(game, 0);
   return 'wrong';
 }
 
@@ -93,6 +103,7 @@ export function mark(game, x, y, now) {
 export function useHint(game, now) {
   const s = game.scene;
   if (!s || s.state !== 'playing') return false;
+  if (s.hintId && now < s.hintUntil) return false; // already ringing: no double charge
   if (game.hintsLeft <= 0) { s.message = 'No hints left — trust your eyes.'; return false; }
   const unfound = s.def.diffs.filter(d => !s.found.has(d.id));
   if (!unfound.length) return false;
@@ -124,8 +135,8 @@ export function tick(game, dt) {
 export function grade(game) {
   const total = SCENES.reduce((n, s) => n + s.diffs.length, 0);
   const share = game.totalFound / total;
-  if (share === 1 && game.mistakes <= 3) return 'Master of Twins';
-  if (share === 1) return 'Sharp-Eyed Keeper';
+  if (share >= 1 && game.mistakes <= 3) return 'Master of Twins';
+  if (share >= 1) return 'Sharp-Eyed Keeper';
   if (share >= .75) return 'Careful Observer';
   if (share >= .5) return 'Room Wanderer';
   return 'Still Squinting';
