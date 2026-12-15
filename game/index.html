@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twin Rooms — Spot the Difference</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #141021; overflow: hidden; }
+  body { display: grid; place-items: center; font-family: Georgia, 'Times New Roman', serif; }
+  canvas { width: min(100vw, calc(100vh * 16 / 9)); height: auto; display: block;
+           box-shadow: 0 24px 80px rgba(0,0,0,.55); cursor: crosshair; }
+</style>
+</head>
+<body>
+<canvas id="game" width="1280" height="720" tabindex="0"
+  aria-label="Twin Rooms, a spot the difference game. Click a difference in either picture, or move the reticle with arrow keys and press Enter. H for a hint, L for the loupe, P to pause."></canvas>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
